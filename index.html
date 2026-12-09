@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flowtavle</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#EEF1EF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flowtavle">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<link rel="icon" href="./icons/icon-192.png">
+<style>
+/* VOICE: calm start screen for a floor tool; nothing here but the way in.
+   IDEA: the Flowtavle bottle mark on the hall's pale ground.
+   PICTURE: the mark and one big button; steps only when they are needed.
+   COLOUR/TYPE: the app's own tokens (ground, white card, bottle green); system type so it works offline.
+   LAYOUT: one centred card, safe-area aware, 56px touch targets. */
+:root{color-scheme:light dark;--ground:#EEF1EF;--card:#FFFFFF;--ink:#15201C;--ink2:#4A5A54;--line:#D5DCD8;--accent:#1F6B52;--accent-ink:#FFFFFF;--soft:#DCEDE5;--crit:#B83227}
+@media (prefers-color-scheme:dark){:root{--ground:#0E1412;--card:#161E1B;--ink:#E4ECE8;--ink2:#A6B5AF;--line:#2A3632;--accent:#5CC39A;--accent-ink:#0C1512;--soft:#1D3B30;--crit:#EF7A6D}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Source Sans 3","Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+main{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.card{width:min(560px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,5vw,40px);box-shadow:0 1px 2px rgba(20,32,28,.06),0 10px 40px rgba(20,32,28,.08)}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.mark{flex:none;width:24px;height:38px;border-radius:12px 12px 4px 4px;background:var(--accent);box-shadow:inset 0 11px 0 rgba(255,255,255,.35);position:relative}
+.mark::before{content:"";position:absolute;left:7px;top:-7px;width:10px;height:6px;border-radius:2px;background:var(--ink)}
+.brand b{font-weight:800;font-size:30px;letter-spacing:.04em;text-transform:uppercase;font-stretch:condensed}
+h2{font-size:26px;line-height:1.15;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 14px;color:var(--ink2)}
+ol{margin:0 0 18px;padding:0;list-style:none;counter-reset:s}
+ol li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+ol li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--accent);font-weight:800;display:grid;place-items:center}
+.btn{display:flex;width:100%;min-height:56px;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;margin-top:10px;padding:0 18px;touch-action:manipulation}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:19px}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn:active{transform:scale(.99)}
+.small{font-size:14px;margin-top:16px;margin-bottom:0}
+.cur{padding:12px 14px;border-radius:12px;background:var(--soft);color:var(--ink);font-size:15px;margin-bottom:6px;overflow-wrap:anywhere}
+.err{margin-top:14px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--crit) 12%,var(--card));color:var(--crit);font-weight:600}
+.wait{display:flex;align-items:center;gap:12px;color:var(--ink2)}
+.wait i{width:18px;height:18px;border-radius:50%;border:3px solid var(--soft);border-top-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><b>Flowtavle</b></div>
+
+    <section id="v-wait"><div class="wait"><i aria-hidden="true"></i><span>Åbner Flowtavle…</span></div></section>
+
+    <section id="v-install" hidden>
+      <h2>Læg Flowtavle på hjemmeskærmen</h2>
+      <ol>
+        <li><span>Tryk på Del-knappen i Safari (firkanten med pilen op).</span></li>
+        <li><span>Vælg <b>Føj til hjemmeskærm</b>, og tryk <b>Tilføj</b>.</span></li>
+        <li><span>Åbn Flowtavle fra hjemmeskærmen, og vælg Flowtavle-filen.</span></li>
+      </ol>
+      <p class="small">Åbn den fra hjemmeskærmen. Så får Flowtavle sit eget lager, kører i fuld skærm og virker uden net.</p>
+      <button class="btn" id="safari" type="button">Prøv i Safari i stedet</button>
+    </section>
+
+    <section id="v-import" hidden>
+      <h2>Vælg Flowtavle-filen</h2>
+      <p>Det er .html-filen, du har fået fra Claude. Den ligger i Filer-appen, typisk under Overførsler eller iCloud Drive.</p>
+      <button class="btn primary" type="button" data-pick>Vælg fil</button>
+      <p class="small">Filen bliver kun gemt på denne enhed. Intet sendes nogen steder hen.</p>
+    </section>
+
+    <section id="v-update" hidden>
+      <h2>Opdatér Flowtavle</h2>
+      <p>Nuværende fil:</p>
+      <div class="cur" id="cur"></div>
+      <button class="btn primary" type="button" data-pick>Vælg ny fil</button>
+      <button class="btn" type="button" id="back">Tilbage til Flowtavle</button>
+      <p class="small">Dine projekter bliver liggende, når du skifter fil. Tag alligevel en backup først via Projekt → Gem projektfil.</p>
+    </section>
+
+    <div class="err" id="err" role="alert" hidden></div>
+    <input type="file" id="file" accept=".html,.htm,text/html" hidden>
+  </div>
+</main>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const q = new URLSearchParams(location.search);
+  const isIOS = "standalone" in navigator;                 // Safari on iPad/iPhone
+  const standalone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+
+  // Tiny IndexedDB key/value store, shared with sw.js. Keys: app {html,name,size,saved,site}, site (drawing blocks).
+  let dbp = null;
+  const db = () => dbp || (dbp = new Promise((res, rej) => {
+    const o = indexedDB.open("flowtavle-launcher", 1);
+    o.onupgradeneeded = () => o.result.createObjectStore("kv");
+    o.onsuccess = () => res(o.result); o.onerror = () => rej(o.error);
+  }));
+  const get = k => db().then(d => new Promise((res, rej) => { const r = d.transaction("kv").objectStore("kv").get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+  const put = (k, v) => db().then(d => new Promise((res, rej) => { const t = d.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = () => res(); t.onerror = t.onabort = () => rej(t.error); }));
+
+  // The service worker answers app.html with the stored file (works offline). ?direkte = it didn't.
+  const swReady = "serviceWorker" in navigator
+    ? navigator.serviceWorker.register("./sw.js").then(() => Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(() => r(null), 4000))])).catch(() => null)
+    : Promise.resolve(null);
+
+  const show = v => { for (const id of ["wait", "install", "import", "update"]) $("v-" + id).hidden = id !== v; };
+  const err = msg => { $("err").textContent = msg || ""; $("err").hidden = !msg; };
+
+  async function launch() {
+    show("wait");
+    if (!q.has("direkte")) {
+      const reg = await swReady;
+      if (reg && reg.active) { location.replace("./app.html"); return; }
+    }
+    const app = await get("app");
+    if (!app) { show(isIOS && !standalone ? "install" : "import"); return; }
+    document.open(); document.write(app.html); document.close();
+  }
+
+  // Put into the app's <head>: the hook for "Opdatér Flowtavle-appen" in the Projekt menu, a visible
+  // way out if the file can't start, and the home-screen tags in case it is added from there.
+  const BRIDGE = '<script>window.FT_LAUNCHER={update:function(){location.href="./?opdater"}};(function(){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}var ok=false;addEventListener("load",function(){ok=true});addEventListener("error",function(){if(ok||document.getElementById("ftLaunchErr"))return;var d=document.createElement("div");d.id="ftLaunchErr";d.setAttribute("role","alert");d.setAttribute("style","position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483647;display:flex;gap:12px;align-items:center;padding:12px 16px;border-radius:12px;background:#B83227;color:#fff;font:16px/1.4 -apple-system,system-ui,sans-serif");d.innerHTML=\'<span style="flex:1">Der skete en fejl, da Flowtavle startede.</span><a href="./?opdater" style="color:#fff;font-weight:700">Vælg en anden fil</a><button type="button" aria-label="Luk" style="min-width:44px;min-height:44px;border:0;background:none;color:#fff;font-size:24px">×</button>\';d.querySelector("button").onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)})})();<\/script>'
+    + '<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Flowtavle">';
+  const SITE = /<script type="application\/json" id="ftDrawing">[\s\S]*?<\/script>\s*<script type="application\/json" id="ftModel3d">[\s\S]*?<\/script>/;
+
+  async function importFile(file) {
+    err("");
+    if (!file) return;
+    if (file.size > 40 * 1024 * 1024) { err("Filen er for stor til at være en Flowtavle-fil."); return; }
+    let html = await file.text();
+    if (!/<title>[^<]*Flowtavle[^<]*<\/title>/i.test(html) || !html.includes('id="stage"')) { err("Det er ikke en Flowtavle-fil. Vælg den .html-fil, du har fået fra Claude."); return; }
+    show("wait");
+    // A full file carries the building drawing: keep a copy, so later files without it still show it.
+    const found = html.match(SITE);
+    let site;
+    if (found) { await put("site", found[0]); site = "med bygningstegning"; }
+    else {
+      const saved = await get("site");
+      const marker = "<!-" + "-ft:site-data-->";             // split so this script never contains the marker itself
+      if (saved && html.includes(marker)) { html = html.replace(marker, () => saved); site = "med bygningstegning fra en tidligere fil"; }
+      else site = "uden bygningstegning";
+    }
+    html = html.replace(/<head(\s[^>]*)?>/i, m => m + BRIDGE);
+    await put("app", {html, name: file.name, size: file.size, saved: Date.now(), site});
+    try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
+    history.replaceState(null, "", "./");
+    launch();
+  }
+
+  async function showUpdate() {
+    const app = await get("app").catch(() => null);
+    $("cur").textContent = app
+      ? `${app.name} · hentet ind ${new Date(app.saved).toLocaleString("da-DK", {day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"})} · ${app.site}`
+      : "Ingen fil endnu";
+    show("update");
+  }
+
+  $("file").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    importFile(f).catch(x => { show(q.has("opdater") ? "update" : "import"); err("Filen kunne ikke gemmes: " + (x && x.message || x)); }).finally(() => { e.target.value = ""; });
+  });
+  document.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => $("file").click()));
+  $("safari").addEventListener("click", () => show("import"));
+  $("back").addEventListener("click", () => { history.replaceState(null, "", "./"); launch(); });
+
+  (async () => {
+    let app = null;
+    try { app = await get("app"); }
+    catch (e) { show("import"); err("Denne browser lader ikke Flowtavle gemme noget (privat browsing?). Åbn den i almindelig Safari eller fra hjemmeskærmen."); return; }
+    if (q.has("opdater")) { showUpdate(); return; }
+    if (app) { launch(); return; }
+    show(isIOS && !standalone ? "install" : "import");
+  })();
+})();
+</script>
+</body>
+</html>
